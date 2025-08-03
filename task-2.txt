@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stopwatch</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 100px;
+      background: #f0f0f0;
+    }
+    .stopwatch {
+      background: white;
+      display: inline-block;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    }
+    .time-display {
+      font-size: 3em;
+      margin-bottom: 20px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    button {
+      font-size: 1em;
+      padding: 10px 20px;
+      margin: 0 8px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background-color: #007BFF;
+      color: white;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    button:disabled {
+      background-color: #aaa;
+      cursor: default;
+    }
+    .laps {
+      margin-top: 30px;
+      text-align: left;
+      max-height: 150px;
+      overflow-y: auto;
+      width: 100%;
+    }
+    .lap {
+      border-bottom: 1px solid #ccc;
+      padding: 5px 0;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stopwatch">
+    <div class="time-display" id="display">00:00:00.00</div>
+    <div>
+      <button id="startBtn">Start</button>
+      <button id="stopBtn" disabled>Stop</button>
+      <button id="resetBtn" disabled>Reset</button>
+      <button id="lapBtn" disabled>Lap</button>
+    </div>
+    <div class="laps" id="lapsContainer"></div>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let running = false;
+
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const lapsContainer = document.getElementById('lapsContainer');
+
+    function timeToString(time) {
+      let diffInHrs = time / 3600000;
+      let hh = Math.floor(diffInHrs);
+
+      let diffInMin = (diffInHrs - hh) * 60;
+      let mm = Math.floor(diffInMin);
+
+      let diffInSec = (diffInMin - mm) * 60;
+      let ss = Math.floor(diffInSec);
+
+      let diffInMs = (diffInSec - ss) * 100;
+      let ms = Math.floor(diffInMs);
+
+      let formattedHH = hh.toString().padStart(2, '0');
+      let formattedMM = mm.toString().padStart(2, '0');
+      let formattedSS = ss.toString().padStart(2, '0');
+      let formattedMS = ms.toString().padStart(2, '0');
+
+      return `${formattedHH}:${formattedMM}:${formattedSS}.${formattedMS}`;
+    }
+
+    function print(txt) {
+      display.innerHTML = txt;
+    }
+
+    function start() {
+      if (!running) {
+        running = true;
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(function printTime() {
+          elapsedTime = Date.now() - startTime;
+          print(timeToString(elapsedTime));
+        }, 10);
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        resetBtn.disabled = false;
+        lapBtn.disabled = false;
+      }
+    }
+
+    function stop() {
+      if (running) {
+        running = false;
+        clearInterval(timerInterval);
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        lapBtn.disabled = true;
+      }
+    }
+
+    function reset() {
+      running = false;
+      clearInterval(timerInterval);
+      print("00:00:00.00");
+      elapsedTime = 0;
+      lapsContainer.innerHTML = '';
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      resetBtn.disabled = true;
+      lapBtn.disabled = true;
+    }
+
+    function lap() {
+      if (running) {
+        const lapTime = timeToString(elapsedTime);
+        const lapElement = document.createElement('div');
+        lapElement.className = 'lap';
+        lapElement.textContent = `Lap ${lapsContainer.children.length + 1}: ${lapTime}`;
+        lapsContainer.appendChild(lapElement);
+      }
+    }
+
+    startBtn.addEventListener('click', start);
+    stopBtn.addEventListener('click', stop);
+    resetBtn.addEventListener('click', reset);
+    lapBtn.addEventListener('click', lap);
+  </script>
+
+</body>
+</html>
